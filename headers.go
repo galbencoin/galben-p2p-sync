@@ -1,25 +1,38 @@
 package sync
 
 import (
+	"fmt"
+
 	"galben.org/node/internal/block"
 	"galben.org/node/internal/p2p"
 	"galben.org/node/internal/state"
 )
 
-func Locator(v *state.View, limit int) p2p.Locator {
+func Locator(v *state.View, limit int) (p2p.Locator, error) {
+	// The validated network configuration supplies the final genesis anchor.
+	return locator(v.Height(), v.Config().GenesisBlockHash, limit, v.Header)
+}
+
+func locator(height uint64, genesis p2p.Hash, limit int, header func(uint64) (block.Header, bool)) (p2p.Locator, error) {
 	l := p2p.Locator{Max: uint16(min(limit, p2p.MaxHeadersPerMessage))}
-	height, step := v.Height(), uint64(1)
+	step := uint64(1)
 	for height > 0 && len(l.Hashes) < p2p.MaxBlockLocatorSize-1 {
-		h, _ := v.Header(height)
-		id, _ := h.Hash()
+		h, ok := header(height)
+		if !ok || h.Height != height {
+			return p2p.Locator{}, fmt.Errorf("read locator header at height %d: %w", height, state.ErrContext)
+		}
+		id, err := h.Hash()
+		if err != nil {
+			return p2p.Locator{}, fmt.Errorf("hash locator header at height %d: %w", height, err)
+		}
 		l.Hashes = append(l.Hashes, id)
 		if len(l.Hashes) >= 10 {
 			step *= 2
 		}
 		height -= min(step, height)
 	}
-	l.Hashes = append(l.Hashes, v.Config().GenesisBlockHash)
-	return l
+	l.Hashes = append(l.Hashes, genesis)
+	return l, nil
 }
 func Serve(v *state.View, l p2p.Locator, lookup func(p2p.Hash) (uint64, bool)) ([]byte, byte) {
 	var start uint64
