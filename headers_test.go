@@ -1,3 +1,5 @@
+// Locators, header pages and rejection of broken sequences.
+
 package sync
 
 import (
