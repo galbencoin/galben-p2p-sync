@@ -53,10 +53,8 @@ func Serve(v *state.View, l p2p.Locator, lookup func(p2p.Hash) (uint64, bool)) (
 		if !ok {
 			return nil, p2p.ErrorNotFound
 		}
-		if h < start {
-			return nil, p2p.ErrorInvalidRequest
-		}
-		end = h
+		// A requester that advanced past its target has nothing left to receive.
+		end = max(h, start)
 	}
 	n := min(end-start, uint64(l.Max))
 	out := p2p.BE.AppendUint16(make([]byte, 0, 2+int(n)*block.HeaderSize), uint16(n))

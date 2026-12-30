@@ -18,7 +18,7 @@ This repository is an internal Go module of the Galben node (`galben.org/node/in
 | `Serve` | Answers a request with consecutive headers after the first known hash, up to the stop hash, the tip or the requested maximum |
 | `Check` | Verifies that received headers extend a known anchor with consecutive heights and valid parent hashes, and returns their hashes |
 
-A locator contains at most 64 hashes and a request at most 1,000 headers. `Serve` returns a P2P error code when it finds no common hash, when the stop hash is unknown or precedes the common hash, or when a header is not available.
+A locator contains at most 64 hashes and a request at most 1,000 headers. `Serve` returns a P2P error code when it finds no common hash, when the stop hash is unknown or when a header is not available. If the stop hash does not come after the common hash, the page is empty.
 
 `Check` does not verify signatures, proof of work or fees. Headers alone cannot prove the final difficulty of a block. Download and validate the complete blocks before adopting a branch. `galben-p2p-service` coordinates that process.
 
