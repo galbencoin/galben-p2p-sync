@@ -21,5 +21,5 @@ require (
 require (
 	galben.org/node/internal/block v1.0.1-0.20261231110328-9d9fbf2eb17b
 	galben.org/node/internal/p2p v1.0.1-0.20261231110345-68d94df1f7ae
-	galben.org/node/internal/state v1.0.1-0.20261231202316-759ca82b29b4
+	galben.org/node/internal/state v1.0.1-0.20261231221334-0685ed7be8ac
 )
